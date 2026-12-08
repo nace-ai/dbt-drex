@@ -132,7 +132,7 @@ select
     ticket_id,
     {{ drex.drex_noul("body", "Is the customer asking for a refund?") }} as refund,
     {{ drex.drex_score("body", "How urgent is this ticket?", ["can wait", "this week", "today"]) }} as urgency,
-    {{ drex.drex_noul("body", "Is this ticket about a bug?", model="drex-max") }} as bug
+    {{ drex.drex_noul("body", "Is this ticket about a bug?", model="drex-latest") }} as bug
 from {{ ref("tickets") }}
 ```
 
