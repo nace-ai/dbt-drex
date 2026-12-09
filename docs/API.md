@@ -48,10 +48,10 @@ instructions, labels, questions and the model to be constants. A column there is
   `drex.drex_decide({"subject": "subject", "body": "body"}, questions)`. That object is never NULL, so every row is
   sent and billed, even one whose values are all NULL; leave those rows out with a `where`.
 - **`images`**: a SQL expression in the warehouse's image form (below).
-- **`model`**: a model name, such as `'drex-max'`. `none` or `''` is `var('drex_model')`, and with that unset the
+- **`model`**: a model name, such as `'drex-latest'`. `none` or `''` is `var('drex_model')`, and with that unset the
   warehouse function's default, `drex-v2.0`. `drex_decide_image` ignores `var('drex_model')` and defaults to
-  `drex-max`, since the default text model doesn't read images. The warehouse checks the name against
-  `GET /v1/models` when the query runs.
+  `drex-max`. Both defaults are retired ids that Drex answers with `drex-max-v1.2`; `drex-latest` is the recommended
+  name for text. The warehouse checks the name against `GET /v1/models` when the query runs.
 
 A macro whose arguments break a rule fails `dbt compile`, `run` and `build` with
 `Compilation Error in model <name> (<path>)` and the rule, before anything reaches the warehouse. The messages are
