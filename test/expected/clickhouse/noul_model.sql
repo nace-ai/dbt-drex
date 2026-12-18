@@ -1,1 +1,1 @@
-select drex_noul(body, 'Refund?', '', 'drex-max') as answer from tickets
+select drex_noul(body, 'Refund?', '', 'drex-latest') as answer from tickets

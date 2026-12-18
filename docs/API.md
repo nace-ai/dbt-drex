@@ -50,8 +50,10 @@ instructions, labels, questions and the model to be constants. A column there is
 - **`images`**: a SQL expression in the warehouse's image form (below).
 - **`model`**: a model name, such as `'drex-latest'`. `none` or `''` is `var('drex_model')`, and with that unset the
   warehouse function's default, `drex-v2.0`. `drex_decide_image` ignores `var('drex_model')` and defaults to
-  `drex-max`. Both defaults are retired ids that Drex answers with `drex-max-v1.2`; `drex-latest` is the recommended
-  name for text. The warehouse checks the name against `GET /v1/models` when the query runs.
+  `drex-max`. Both defaults are retired ids that Drex answers with `drex-max-v1.2`. For text, name `drex-latest` or a
+  pinned version. For images, the warehouse functions accept only `drex-max` and `drex-max-v1.1`, or an alias that
+  `GET /v1/models` maps to one of them, so name `drex-max-v1.1`, which Drex also answers with `drex-max-v1.2`. The
+  warehouse checks the name against `GET /v1/models` when the query runs.
 
 A macro whose arguments break a rule fails `dbt compile`, `run` and `build` with
 `Compilation Error in model <name> (<path>)` and the rule, before anything reaches the warehouse. The messages are
@@ -105,7 +107,7 @@ global and DuckDB's are the extension's, so neither uses a location.
   `team` is the label, and the query fails: qualify the column (`answers.team`), as [Reading results](#reading-results)
   does.
 - **DuckDB**: drex-duckdb has no `drex_decide_image`, since its `drex_decide` takes JSON state alone, so the macro
-  fails to compile on DuckDB. Ask about images with `prompt_drex(image_blobs, ..., model := 'drex-max')` in a
+  fails to compile on DuckDB. Ask about images with `prompt_drex(image_blobs, ..., model := 'drex-max-v1.1')` in a
   DuckDB-only model. drex-duckdb's `drex_decide` sends questions to Drex as they are, so the macro writes them in
   Drex's own form there (a choice's criteria as an object of label to description); the other warehouses convert
   the shapes above themselves. A `noul :=` list names both labels, so a dict that describes one gains the other
@@ -163,7 +165,7 @@ where answered.drex_fingerprint is null or answered.drex_fingerprint <> tickets.
 `drex_fingerprint(input, question, model)` hashes the input with `question` (any Jinja value: here the dict the
 macro's arguments come from) and the model, read through `var('drex_model')` as the macros read it. Pass it the same
 `model` as the Drex macro. `drex_decide_image` doesn't read `var('drex_model')`, so for it pass the same explicit
-`model` to both macros (for example `model="drex-max"`): otherwise changing the var changes the fingerprint, and the
+`model` to both macros (for example `model="drex-max-v1.1"`): otherwise changing the var changes the fingerprint, and the
 next run sends every image again. Changing the instructions, labels or model sends every row again; nothing else does. A
 NULL input has a fingerprint of its own, so a row that gains a body is sent. Rows deleted from the source stay in
 the model. `--full-refresh` sends every row again.

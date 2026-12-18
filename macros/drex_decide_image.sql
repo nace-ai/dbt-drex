@@ -50,5 +50,5 @@
   {% endif %}
   {{ exceptions.raise_compiler_error(
       "drex_decide_image: drex-duckdb has no drex_decide_image, since its drex_decide takes JSON state alone. Ask "
-      ~ "about images with prompt_drex(image_blobs, ..., model := 'drex-max') in a DuckDB-only model.") }}
+      ~ "about images with prompt_drex(image_blobs, ..., model := 'drex-max-v1.1') in a DuckDB-only model.") }}
 {% endmacro %}

@@ -1,1 +1,1 @@
-select drex_score(body, 'How urgent is this ticket?', ['can wait', 'this week', 'today'], 'drex-max') as answer from tickets
+select drex_score(body, 'How urgent is this ticket?', ['can wait', 'this week', 'today'], 'drex-latest') as answer from tickets

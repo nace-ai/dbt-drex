@@ -1,1 +1,1 @@
-select {{ drex.drex_noul('body', 'Refund?', model='drex-max') }} as answer from tickets
+select {{ drex.drex_noul('body', 'Refund?', model='drex-latest') }} as answer from tickets

@@ -1,1 +1,1 @@
-select drex_choice(body, 'Which team should handle this ticket?', ['billing', 'technical', 'sales'], 'drex-max-v1.1') as answer from tickets
+select drex_choice(body, 'Which team should handle this ticket?', ['billing', 'technical', 'sales'], 'drex-max-v2') as answer from tickets
