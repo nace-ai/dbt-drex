@@ -1,1 +1,1 @@
-select prompt_drex(body, 'Refund?') as answer from tickets
+select prompt_drex(body, 'Refund?', model := 'drex-latest') as answer from tickets

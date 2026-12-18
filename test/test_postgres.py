@@ -43,8 +43,20 @@ def warehouse(integration_deps):
     return env, query, Mock(os.environ["DREX_TEST_POSTGRES_MOCK"])
 
 
+#: The mock's scenario with the models Drex lists today: drex-latest is drex-max-v2, which reads images, so
+#: image_decisions builds on drex_decide_image's default. drex-postgres takes it as an image model from v0.3.2.
+REGISTRY_NOW = "registry-2026-12"
+
+
+def use_scenario(name: str) -> None:
+    """drex_settings names the mock as the image's Postgres reaches it, inside the container"""
+    with connect() as connection, connection.cursor() as cursor:
+        cursor.execute("update public.drex_settings set base_url = %s", (f"{MOCK_IN_IMAGE}/ns/{NAMESPACE}/{name}",))
+
+
 def test_build(warehouse):
     env, query, mock = warehouse
+    use_scenario(REGISTRY_NOW)
     e2e.build("postgres", env, mock, NAMESPACE, query, "dbt_drex")
 
 
@@ -52,24 +64,23 @@ def test_incremental(warehouse):
     env, query, mock = warehouse
 
     def scenario(name: str) -> dict[str, str]:
-        """drex_settings names the mock as the image's Postgres reaches it, inside the container"""
-        with connect() as connection, connection.cursor() as cursor:
-            cursor.execute("update public.drex_settings set base_url = %s", (f"{MOCK_IN_IMAGE}/ns/{NAMESPACE}/{name}",))
+        use_scenario(name)
         return env
 
     e2e.incremental("postgres", env, mock, NAMESPACE, query, "dbt_drex", scenario)
 
 
-def test_images_in_order_with_drex_max(warehouse):
-    """drex_decide_image defaults to Drex Max, and sends the images in the order given."""
+def test_images_in_order_with_drex_latest(warehouse):
+    """drex_decide_image names drex-latest, and sends the images in the order given."""
     env, query, mock = warehouse
     mock.reset(NAMESPACE)
+    use_scenario(REGISTRY_NOW)
     dbt(e2e.INTEGRATION, "run", "--target", "postgres", "--select", "image_decisions", env=env)
     requests = mock.requests(NAMESPACE)
     assert [(r["model"], r["image_colours"]) for r in requests] == [
-        ("drex-max", ["red"]),
-        ("drex-max", ["red", "blue"]),
-        ("drex-max", ["blue", "red"]),
+        ("drex-latest", ["red"]),
+        ("drex-latest", ["red", "blue"]),
+        ("drex-latest", ["blue", "red"]),
     ]
     answers = {
         order: decision["answers"]["first"]["choice"]

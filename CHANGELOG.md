@@ -2,14 +2,19 @@
 
 ## 0.1.3
 
-Current Drex model ids in the docs, messages and tests. The SQL each macro compiles to is unchanged.
+Every macro names a model: `drex-latest` unless given one. Before, a call without a model took the warehouse
+function's own default, a retired id (`drex-v2.0` for text, `drex-max` for images).
 
-- Docs and examples name `drex-latest` for text. For images they name `drex-max-v1.1`, the newest id the warehouse
-  functions accept for images; Drex answers it with `drex-max-v1.2`. The defaults are still each warehouse
-  function's own, `drex-v2.0` for text and `drex-max` for images, retired ids that Drex answers with `drex-max-v1.2`.
-- The `model` error suggests `'drex-latest'`, and the DuckDB `drex_decide_image` error suggests
-  `model := 'drex-max-v1.1'`.
-- Tests and the integration project ask with `drex-latest` and `drex-max-v2` instead of retired ids.
+- With neither `model` nor `var('drex_model')`, every macro compiles to a call that passes `drex-latest`, and
+  `drex_decide_image` passes it unless given `model`. The SQL is otherwise unchanged.
+- `drex_fingerprint` without a model hashes `drex-latest` instead of no model, so an incremental model that names no
+  model sends each row once more on its first run after the upgrade, now answered by `drex-latest`.
+- `drex_decide_image` needs drex-snowflake 0.2.1, drex-bigquery 0.1.1, drex-spark 0.1.2, drex-postgres 0.3.2 or
+  drex-clickhouse 0.1.3 at least: earlier releases refuse every current image model. Text works on every release.
+- Docs recommend `drex-latest` for text and images, and `drex-max-v2` to pin the version. The `model` error suggests
+  `'drex-latest'`, and the DuckDB `drex_decide_image` error suggests `model := 'drex-latest'`.
+- Tests and the integration project ask with `drex-latest` and `drex-max-v2` instead of retired ids. The Postgres end to
+  end tests run on the mock's current registry, where `drex-latest` reads images.
 
 ## 0.1.2
 
