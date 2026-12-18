@@ -72,7 +72,7 @@ class Inline:
         self.messages: list[str] = []
         self.runner = dbtRunner(callbacks=[lambda event: self.messages.append(event.info.msg)])
 
-    def compile(self, snippet: str, target: str = "duckdb") -> tuple[str | None, str]:
+    def compile(self, snippet: str, target: str = "duckdb", *args: str) -> tuple[str | None, str]:
         self.messages.clear()
         result = self.runner.invoke(
             [
@@ -88,6 +88,7 @@ class Inline:
                 "--quiet",
                 "--inline",
                 snippet,
+                *args,
             ]
         )
         log = "\n".join(str(message) for message in self.messages)
@@ -292,11 +293,58 @@ def test_refused_on_an_adapter(inline, case):
     assert message in log
 
 
-def test_model_none_and_empty_mean_the_default(inline):
-    assert inline.compile("{{ drex.drex_noul('body', 'x', model='') }}")[0] == "prompt_drex(body, 'x')"
-    assert inline.compile("{{ drex.drex_noul('body', 'x', model=none) }}", "bigquery")[0] == (
-        "drex.noul(body, 'x', NULL, NULL)"
+def test_model_none_and_empty_mean_drex_latest(inline):
+    assert inline.compile("{{ drex.drex_noul('body', 'x', model='') }}")[0] == (
+        "prompt_drex(body, 'x', model := 'drex-latest')"
     )
+    assert inline.compile("{{ drex.drex_noul('body', 'x', model=none) }}", "bigquery")[0] == (
+        "drex.noul(body, 'x', NULL, 'drex-latest')"
+    )
+
+
+#: Each adapter's call without a model, which names drex-latest rather than leaving the warehouse function's own
+#: default, a retired id
+Q = '{"q": {"type": "noul", "instructions": "x"}}'
+DEFAULT_MODEL = {
+    "snowflake": (
+        "drex.public.drex_noul(body, 'x', NULL, 'drex-latest')",
+        f"drex.public.drex_decide_image(s, i, PARSE_JSON('{Q}'), 'drex-latest')",
+    ),
+    "bigquery": ("drex.noul(body, 'x', NULL, 'drex-latest')", f"drex.decide_image(s, i, JSON '{Q}', 'drex-latest')"),
+    "databricks": (
+        "main.drex.drex_noul(body, 'x', NULL, 'drex-latest')",
+        f"main.drex.drex_decide_image(s, i, '{Q}', 'drex-latest')",
+    ),
+    "postgres": (
+        "public.drex_noul(body, 'x', NULL, 'drex-latest')",
+        f"public.drex_decide_image(s, i, '{Q}'::jsonb, 'drex-latest')",
+    ),
+    "clickhouse": ("drex_noul(body, 'x', '', 'drex-latest')", f"drex_decide_image(s, i, '{Q}', 'drex-latest')"),
+    "duckdb": ("prompt_drex(body, 'x', model := 'drex-latest')", None),
+}
+TEXT_CALL = "{{ drex.drex_noul('body', 'x') }}"
+IMAGE_CALL = "{{ drex.drex_decide_image('s', 'i', {'q': {'type': 'noul', 'instructions': 'x'}}) }}"
+
+
+@pytest.mark.parametrize("adapter", ADAPTERS)
+def test_no_model_sends_drex_latest(inline, adapter):
+    """Without `model` or var('drex_model'), text and image macros alike name drex-latest."""
+    text, image = DEFAULT_MODEL[adapter]
+    assert inline.compile(TEXT_CALL, adapter)[0] == text
+    if image is not None:
+        assert inline.compile(IMAGE_CALL, adapter)[0] == image
+
+
+@pytest.mark.parametrize("adapter", ADAPTERS)
+def test_model_and_drex_model_override_drex_latest(inline, adapter):
+    text, image = DEFAULT_MODEL[adapter]
+    pinned = inline.compile(TEXT_CALL.replace("'x')", "'x', model='drex-max-v2')"), adapter)[0]
+    assert pinned == text.replace("drex-latest", "drex-max-v2")
+    from_var = inline.compile(TEXT_CALL, adapter, "--vars", "{drex_model: drex-max-v2}")[0]
+    assert from_var == text.replace("drex-latest", "drex-max-v2")
+    if image is not None:
+        image_pinned = inline.compile(IMAGE_CALL.replace("}}) }}", "}}, model='drex-max-v2') }}"), adapter)[0]
+        assert image_pinned == image.replace("drex-latest", "drex-max-v2")
 
 
 def test_model_empty_reads_the_drex_model_var(compile_deps, tmp_path):
@@ -314,7 +362,7 @@ def test_model_empty_reads_the_drex_model_var(compile_deps, tmp_path):
 
 
 def test_drex_model_var_does_not_reach_images(compile_deps, tmp_path):
-    """The default text model doesn't read images, so drex_decide_image keeps the function's default, Drex Max."""
+    """var('drex_model') may name a text-only model, so drex_decide_image keeps drex-latest."""
     project = project_with(
         tmp_path,
         "m",
@@ -323,7 +371,7 @@ def test_drex_model_var_does_not_reach_images(compile_deps, tmp_path):
     )
     dbt(project, "compile", "--target", "postgres", "--no-populate-cache", "--vars", "{drex_model: drex-max-v2}")
     sql = (project / "target/compiled/drex_compile_tests/models/m.sql").read_text()
-    assert 'public.drex_decide_image(s, i, \'{"q": {"type": "noul", "instructions": "x"}}\'::jsonb) as a' in sql
+    assert f"public.drex_decide_image(s, i, '{Q}'::jsonb, 'drex-latest') as a" in sql
     assert "public.drex_noul(body, 'x', NULL, 'drex-max-v2') as b" in sql
 
 
@@ -334,16 +382,16 @@ def test_image_fingerprint_with_an_explicit_model(compile_deps, tmp_path):
     project = project_with(
         tmp_path,
         "m",
-        f"select {{{{ drex.drex_decide_image('s', 'i', {questions}, model='drex-max-v1.1') }}}} as a,"
-        f" {{{{ drex.drex_fingerprint('i', {questions}, model='drex-max-v1.1') }}}} as b",
+        f"select {{{{ drex.drex_decide_image('s', 'i', {questions}, model='drex-max-v2') }}}} as a,"
+        f" {{{{ drex.drex_fingerprint('i', {questions}, model='drex-max-v2') }}}} as b",
     )
     compiled = []
-    for model in ("drex-latest", "drex-max-v2"):
+    for model in ("drex-max-v1.2", "drex-v1.5"):
         dbt(project, "compile", "--target", "postgres", "--no-populate-cache", "--vars", f"{{drex_model: {model}}}")
         compiled.append((project / "target/compiled/drex_compile_tests/models/m.sql").read_text())
         assert model not in compiled[-1]
     assert compiled[0] == compiled[1]
-    assert '"model": "drex-max-v1.1"' in compiled[0]
+    assert '"model": "drex-max-v2"' in compiled[0]
 
 
 def project_with(tmp_path: Path, name: str, sql: str) -> Path:

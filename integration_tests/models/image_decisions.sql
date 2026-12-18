@@ -1,5 +1,5 @@
 {#-
-  Questions about two images, in both orders, with Drex Max (drex_decide_image's default). Postgres only here: each
+  Questions about two images, in both orders, with drex-latest (drex_decide_image's default). Postgres only here: each
   warehouse takes images in its own form (staged files, signed URLs, bytes), and drex-duckdb has no drex_decide_image.
 -#}
 {{ config(enabled=target.type == "postgres") }}

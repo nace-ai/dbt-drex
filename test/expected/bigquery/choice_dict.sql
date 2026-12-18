@@ -1,1 +1,1 @@
-select drex.choice(body, 'Which team?', JSON '["billing", "technical"]', NULL) as answer from tickets
+select drex.choice(body, 'Which team?', JSON '["billing", "technical"]', 'drex-latest') as answer from tickets

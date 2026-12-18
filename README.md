@@ -48,6 +48,10 @@ API key, as its page describes:
 | `dbt-clickhouse` | [Drex for ClickHouse](https://console.nace.ai/docs/integrations/clickhouse) | global (ClickHouse Cloud: the organization) |
 | `dbt-duckdb` | [Drex for DuckDB](https://console.nace.ai/docs/integrations/duckdb) (in the profile, below) | the `drex` extension |
 
+`drex_decide_image` needs at least drex-snowflake 0.2.1, drex-bigquery 0.1.1, drex-spark 0.1.2, drex-postgres
+0.3.2 or drex-clickhouse 0.1.3, and on DuckDB, `prompt_drex` with images needs drex-duckdb 0.1.1. Earlier releases
+refuse every current image model. The text macros work on every release.
+
 The key stays in the warehouse's secret store; dbt never sees it. Plain `dbt-spark` isn't supported: drex-spark's
 Spark SQL functions exist only in a session that ran `drex_spark.register(spark)`. On Databricks, use
 `dbt-databricks`, or a dbt Python model calling `drex_spark.functions`.
@@ -136,7 +140,8 @@ select
 from {{ ref("tickets") }}
 ```
 
-Instructions, labels and the model are Jinja values, written in the model and checked when it compiles: a choice
+Every macro asks `drex-latest` unless given `model` (or, except `drex_decide_image`, `var('drex_model')`); name
+`drex-max-v2` to pin the version. Instructions, labels and the model are Jinja values, written in the model and checked when it compiles: a choice
 with one label, a score level with a description, or a question id of `__proto__` fails `dbt compile` and names the
 model file, before anything is sent.
 

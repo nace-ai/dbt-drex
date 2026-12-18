@@ -1,7 +1,7 @@
 {#-
-  drex_decide_image(state, images, questions, model=none): drex_decide about `state` and up to 8 images, with Drex Max
-  (the warehouse function's default) unless `model` names another image model. var('drex_model') doesn't apply, since
-  the default text model doesn't read images. `images` is a SQL expression of the warehouse's image argument.
+  drex_decide_image(state, images, questions, model=none): drex_decide about `state` and up to 8 images, with
+  drex-latest unless `model` names another image model. var('drex_model') doesn't apply, since it may name a text-only
+  model. `images` is a SQL expression of the warehouse's image argument.
 -#}
 {% macro drex_decide_image(state, images, questions, model=none) %}
   {% set function = "drex_decide_image" %}
@@ -50,5 +50,5 @@
   {% endif %}
   {{ exceptions.raise_compiler_error(
       "drex_decide_image: drex-duckdb has no drex_decide_image, since its drex_decide takes JSON state alone. Ask "
-      ~ "about images with prompt_drex(image_blobs, ..., model := 'drex-max-v1.1') in a DuckDB-only model.") }}
+      ~ "about images with prompt_drex(image_blobs, ..., model := 'drex-latest') in a DuckDB-only model.") }}
 {% endmacro %}

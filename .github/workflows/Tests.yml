@@ -16,8 +16,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The warehouse integrations' releases the macros compile to, which docs/API.md names
-  DREX_POSTGRES_REF: v0.3.0
+  # The warehouse integrations' releases the macros compile to, which docs/API.md names. drex-postgres v0.3.2 is the
+  # first that reads images with drex-latest and has the registry-2026-12 mock scenario the image test needs;
+  # ClickHouse stays on a release before drex-latest read images, since its tests ask only text.
+  DREX_POSTGRES_REF: v0.3.2
   DREX_CLICKHOUSE_REF: v0.1.2
 
 jobs:

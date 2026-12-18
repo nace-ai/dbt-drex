@@ -1,1 +1,1 @@
-select drex.public.drex_noul(body, 'Refund?') as answer from tickets
+select drex.public.drex_noul(body, 'Refund?', NULL, 'drex-latest') as answer from tickets

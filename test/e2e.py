@@ -69,7 +69,7 @@ def build(target: str, env: dict[str, str], mock: Mock, namespace: str, query: Q
 
     refunds = asked("noul", "Is the customer asking for a refund?")
     assert sorted(state for state, _, _ in refunds) == sorted(BODIES.values())
-    assert {model for _, _, model in refunds} == {"drex-v2.0"}
+    assert {model for _, _, model in refunds} == {"drex-latest"}
 
     described = asked("noul", "")
     assert len(described) == 3
