@@ -64,7 +64,7 @@ In `packages.yml`:
 ```yaml
 packages:
   - git: "https://github.com/nace-ai/dbt-drex.git"
-    revision: v0.1.2
+    revision: v0.1.3
 ```
 
 Then run `dbt deps`.

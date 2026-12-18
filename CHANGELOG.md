@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.3
+
+Current Drex model ids in the docs, messages and tests. The SQL each macro compiles to is unchanged.
+
+- Docs and examples name `drex-latest` for text. For images they name `drex-max-v1.1`, the newest id the warehouse
+  functions accept for images; Drex answers it with `drex-max-v1.2`. The defaults are still each warehouse
+  function's own, `drex-v2.0` for text and `drex-max` for images, retired ids that Drex answers with `drex-max-v1.2`.
+- The `model` error suggests `'drex-latest'`, and the DuckDB `drex_decide_image` error suggests
+  `model := 'drex-max-v1.1'`.
+- Tests and the integration project ask with `drex-latest` and `drex-max-v2` instead of retired ids.
+
 ## 0.1.2
 
 The first public release, from `nace-ai/dbt-drex`.

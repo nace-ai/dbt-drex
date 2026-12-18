@@ -31,7 +31,8 @@
 
 {#-
   The model: the argument, else (when `use_var`) var('drex_model'), where none or '' is not given. Returns none for the
-  warehouse function's default, drex-v2.0, or drex-max for drex_decide_image.
+  warehouse function's default: drex-v2.0, or drex-max for drex_decide_image, retired ids that Drex answers with
+  drex-max-v1.2.
 -#}
 {% macro _drex_model(function, value, use_var=true) %}
   {% if (value is none or value == "") and use_var %}
@@ -40,7 +41,7 @@
   {% if value is none or value == "" %}
     {{ return(none) }}
   {% elif value is not string %}
-    {% do drex._drex_fail(function, "model must be a model name, such as 'drex-max', not " ~ value) %}
+    {% do drex._drex_fail(function, "model must be a model name, such as 'drex-latest', not " ~ value) %}
   {% endif %}
   {{ return(value) }}
 {% endmacro %}

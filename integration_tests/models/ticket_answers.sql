@@ -5,6 +5,6 @@ select
     {{ drex.drex_noul("body", criteria={"true": "The customer wants money back", "false": none}) }} as refund_described,
     {{ drex.drex_choice("body", "Which team should handle this ticket?", ["billing", "technical", "sales"]) }} as team,
     {{ drex.drex_score("body", "How urgent is this ticket?", ["can wait", "this week", "today"]) }} as urgency,
-    {{ drex.drex_noul("body", "Is this ticket about a bug?", model="drex-max") }} as bug_max
+    {{ drex.drex_noul("body", "Is this ticket about a bug?", model="drex-latest") }} as bug_latest
 from {{ ref("stg_tickets") }}
 where id <= 4

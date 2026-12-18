@@ -76,7 +76,7 @@ def build(target: str, env: dict[str, str], mock: Mock, namespace: str, query: Q
     assert described[0][1]["criteria"] == {"true": "The customer wants money back", "false": None}
 
     bugs = asked("noul", "Is this ticket about a bug?")
-    assert len(bugs) == 3 and {model for _, _, model in bugs} == {"drex-max"}
+    assert len(bugs) == 3 and {model for _, _, model in bugs} == {"drex-latest"}
 
     scores = asked("score", "How urgent is this ticket?")
     assert len(scores) == 3 and scores[0][1]["criteria"] == URGENCY

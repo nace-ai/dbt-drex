@@ -17,7 +17,7 @@ PROJECT = ROOT / "test/compile_project"
 EXPECTED = ROOT / "test/expected"
 ADAPTERS = ["snowflake", "bigquery", "databricks", "postgres", "clickhouse", "duckdb"]
 #: Where the macros look for the functions, and the model they ask, set for the whole project
-LOCATION_VARS = '{"drex_database": "analytics", "drex_schema": "ml", "drex_model": "drex-max-v1.1"}'
+LOCATION_VARS = '{"drex_database": "analytics", "drex_schema": "ml", "drex_model": "drex-max-v2"}'
 
 
 @pytest.fixture(scope="module")
@@ -307,10 +307,10 @@ def test_model_empty_reads_the_drex_model_var(compile_deps, tmp_path):
         "select {{ drex.drex_noul('body', 'x', model='') }} as a, {{ drex.drex_noul('body', 'x', model=none) }} as b,"
         " {{ drex.drex_fingerprint('body', 'x', model='') }} as c, {{ drex.drex_fingerprint('body', 'x') }} as d",
     )
-    dbt(project, "compile", "--no-populate-cache", "--vars", "{drex_model: drex-max}")
+    dbt(project, "compile", "--no-populate-cache", "--vars", "{drex_model: drex-latest}")
     sql = (project / "target/compiled/drex_compile_tests/models/m.sql").read_text()
-    assert sql.count("prompt_drex(body, 'x', model := 'drex-max')") == 2
-    assert sql.count('{"model": "drex-max", "question": "x"}') == 2
+    assert sql.count("prompt_drex(body, 'x', model := 'drex-latest')") == 2
+    assert sql.count('{"model": "drex-latest", "question": "x"}') == 2
 
 
 def test_drex_model_var_does_not_reach_images(compile_deps, tmp_path):
@@ -321,10 +321,10 @@ def test_drex_model_var_does_not_reach_images(compile_deps, tmp_path):
         "select {{ drex.drex_decide_image('s', 'i', {'q': {'type': 'noul', 'instructions': 'x'}}) }} as a,"
         " {{ drex.drex_noul('body', 'x') }} as b",
     )
-    dbt(project, "compile", "--target", "postgres", "--no-populate-cache", "--vars", "{drex_model: drex-v1.5}")
+    dbt(project, "compile", "--target", "postgres", "--no-populate-cache", "--vars", "{drex_model: drex-max-v2}")
     sql = (project / "target/compiled/drex_compile_tests/models/m.sql").read_text()
     assert 'public.drex_decide_image(s, i, \'{"q": {"type": "noul", "instructions": "x"}}\'::jsonb) as a' in sql
-    assert "public.drex_noul(body, 'x', NULL, 'drex-v1.5') as b" in sql
+    assert "public.drex_noul(body, 'x', NULL, 'drex-max-v2') as b" in sql
 
 
 def test_image_fingerprint_with_an_explicit_model(compile_deps, tmp_path):
@@ -334,16 +334,16 @@ def test_image_fingerprint_with_an_explicit_model(compile_deps, tmp_path):
     project = project_with(
         tmp_path,
         "m",
-        f"select {{{{ drex.drex_decide_image('s', 'i', {questions}, model='drex-max') }}}} as a,"
-        f" {{{{ drex.drex_fingerprint('i', {questions}, model='drex-max') }}}} as b",
+        f"select {{{{ drex.drex_decide_image('s', 'i', {questions}, model='drex-max-v1.1') }}}} as a,"
+        f" {{{{ drex.drex_fingerprint('i', {questions}, model='drex-max-v1.1') }}}} as b",
     )
     compiled = []
-    for model in ("drex-v1.5", "drex-v2.0"):
+    for model in ("drex-latest", "drex-max-v2"):
         dbt(project, "compile", "--target", "postgres", "--no-populate-cache", "--vars", f"{{drex_model: {model}}}")
         compiled.append((project / "target/compiled/drex_compile_tests/models/m.sql").read_text())
         assert model not in compiled[-1]
     assert compiled[0] == compiled[1]
-    assert '"model": "drex-max"' in compiled[0]
+    assert '"model": "drex-max-v1.1"' in compiled[0]
 
 
 def project_with(tmp_path: Path, name: str, sql: str) -> Path:
