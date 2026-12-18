@@ -34,6 +34,12 @@ tables and sent again only for rows that changed.
 | `drex_choice_value`, `drex_score_value`, `drex_confidence` | Plain values from a result | Filter on answers on any warehouse |
 | `drex_fingerprint` | A hash of a row and its question | Send only changed rows from an incremental model |
 
+## Use it for
+
+- [Label support tickets, emails or survey answers into categories, with a probability per label so only the unsure ones go to a human](https://console.nace.ai/docs/tasks/classify-text-with-probabilities)
+- [Moderate user comments for spam, harassment or self-promotion, with a confidence for each label](https://console.nace.ai/docs/tasks/classify-text-with-probabilities)
+- [Run LLM-as-a-judge over chatbot replies or eval outputs and get the probability that each is correct, instead of a 1-10 score](https://console.nace.ai/docs/tasks/llm-as-a-judge)
+
 ## Before you start
 
 The macros call Drex functions your warehouse already has. Install your warehouse's integration first, with its own
